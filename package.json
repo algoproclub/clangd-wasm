@@ -1,6 +1,6 @@
 {
   "name": "@algoproclub/clangd-wasm",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Prebuilt browser clangd runtime and AArch64 GNU C++ headers for AlgoPro-compatible editors.",
   "type": "module",
   "exports": {

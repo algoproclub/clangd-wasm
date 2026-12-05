@@ -41,6 +41,17 @@ test -d "$sysroot/usr/include" || {
   echo "The sysroot archive does not contain sysroot/usr/include/." >&2
   exit 1
 }
+
+# Drop header trees that C++ solutions never include: Python/PyPy embedding,
+# DRM/ALSA/RDMA/systemd uapi and library headers. The archive is verified above
+# and stays untouched; only the extracted copy is pruned, so the capture host
+# does not need to change. `.` and `..` are never matched by these names.
+for unused in drm sound rdma systemd 'python[0-9]*' 'pypy[0-9]*'; do
+  for tree in "$sysroot"/usr/include/$unused; do
+    [[ -d "$tree" ]] && rm -rf -- "$tree"
+  done
+done
+
 toolchain="$destination/toolchain.txt"
 captured_gcc_version=$(awk -F= '$1 == "gccVersion" { print $2; exit }' "$toolchain")
 if [[ -z "$captured_gcc_version" ]]; then

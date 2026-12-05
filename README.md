@@ -69,10 +69,29 @@ await openClangdSession({
 
 ## Release inputs
 
-`build/config.env` pins LLVM 23.1.1, Emscripten 6.0.9, AArch64 Linux and
+`build/config.env` pins LLVM 23.1.7, Emscripten 7.0.1, AArch64 Linux and
 ThinLTO. The WASM build enables JSPI and tail calls. The local release process
 captures the exact GCC/libstdc++/glibc header tree and include-search order from
 the execution image.
+
+### Header sources
+
+`headers.data` is mounted at `/sysroot` and combines two sources:
+
+- **System headers** come from the production execution host, not from this
+  repository or from Emscripten. `build/capture-sysroot.sh` copies every
+  directory that host's `g++` searches for C++ includes (libstdc++, glibc and
+  Linux userspace headers under `/usr`) and records the compiler version and
+  include-search order in `toolchain.txt`. The current release was captured from
+  Ubuntu's `g++ 15.2.0-16ubuntu1` for `aarch64-linux-gnu`.
+  `clangd-compile-config.json` lists these directories in the same order.
+- **Clang resource headers** (`/lib/clang/<major>/include`) come from the pinned
+  LLVM build, so they always match the bundled clangd.
+
+`build/fetch-sysroot.sh` verifies the archive's SHA-256 and then removes header
+trees that C++ solutions never include (`drm`, `sound`, `rdma`, `systemd`,
+Python and PyPy). Changing the LLVM or Emscripten pins does not change the
+system headers; they only change when you capture a new sysroot.
 
 Use the same canonical `/sysroot` paths during native index generation and in
 the browser. Capture internal headers needed for parsing, but use
