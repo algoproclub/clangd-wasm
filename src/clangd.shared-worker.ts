@@ -20,6 +20,9 @@ interface EmscriptenModule {
   FS: {
     mkdirTree(path: string): void;
     writeFile(path: string, data: Uint8Array): void;
+    readdir(path: string): string[];
+    unlink(path: string): void;
+    rmdir(path: string): void;
   };
   HEAPU8: Uint8Array;
   ccall(
@@ -33,6 +36,7 @@ interface EmscriptenModule {
 
 interface ClangdRuntime {
   compilerCommandPrefix: string[];
+  removeDirectory(path: string): void;
   send(message: JsonRpcMessage): void;
   stop(): Promise<void>;
   writeFile(path: string, contents: string): void;
@@ -498,6 +502,9 @@ class ClangdBroker {
         params: { textDocument: { uri: session.internalUri } },
       });
     }
+    if (session.prelude && session.opened) {
+      this.runtime?.removeDirectory(`/sessions/${session.id}`);
+    }
     if (this.sessions.size === 0) {
       clearTimeout(this.idleTimer);
       this.idleTimer = setTimeout(() => {
@@ -694,6 +701,12 @@ async function createClangdRuntime(
         directory,
       ]),
     ],
+    removeDirectory(path) {
+      for (const name of module.FS.readdir(path)) {
+        if (name !== "." && name !== "..") module.FS.unlink(`${path}/${name}`);
+      }
+      module.FS.rmdir(path);
+    },
     writeFile(path, contents) {
       module.FS.mkdirTree(path.slice(0, path.lastIndexOf("/")));
       module.FS.writeFile(path, new TextEncoder().encode(contents));
