@@ -3,7 +3,7 @@ import {
   type NotificationMessage,
   type RequestMessage,
   type ResponseMessage,
-} from "vscode-jsonrpc/lib/common/messages.js";
+} from "vscode-jsonrpc";
 
 const assets = {
   compileConfigUrl: new URL(

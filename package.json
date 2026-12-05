@@ -54,7 +54,7 @@
     "node": ">=22"
   },
   "dependencies": {
-    "vscode-jsonrpc": "8.2.0"
+    "vscode-jsonrpc": "^10.0.2"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
